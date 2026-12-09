@@ -117,7 +117,7 @@ export default function FAQSection() {
   return (
     <section className="relative overflow-visible bg-offwhite py-14 lg:py-18">
       {/* texto de fundo da seção */}
-      <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none text-center xl:pt-22 2xl:pt-26">
+      <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none overflow-x-clip text-center xl:pt-22 2xl:pt-26">
         {t("faq.bgText")
           .split(" ")
           .map((word, i) => (
