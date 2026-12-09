@@ -45,7 +45,7 @@ export default function DeferredSection({ Component, id }) {
   }, [id, shouldLoad])
 
   return (
-    <div id={id} ref={sectionRef} className="min-h-[60vh]">
+    <div id={id} ref={sectionRef} className="">
       {shouldLoad && (
         <Suspense fallback={<div className="min-h-[25vh]" aria-hidden="true" />}>
           {createElement(Component, { id: null })}
