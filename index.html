@@ -260,14 +260,13 @@
     ></noscript>
     <!-- End Google Tag Manager (noscript) -->
 
-
     <!-- Rastreador de Links do WhatsApp -->
+
     <script>
       (function () {
-        // 1. Cole a URL do seu App da Web do Google Apps Script abaixo:
-        const scriptURL = "https://script.google.com/macros/s/AKfycbycqGyM96Fl5CgbylZ63CzBtw3ux4BAb-1j8APlc7A_Hm53CPx5279Fx2X-akpLzOxF4A/exec";
+        const scriptURL =
+          "https://script.google.com/macros/s/AKfycbycqGyM96Fl5CgbylZ63CzBtw3ux4BAb-1j8APlc7A_Hm53CPx5279Fx2X-akpLzOxF4A/exec";
 
-        // Guarda o GCLID na memória do navegador (mesmo se o usuário navegar entre páginas)
         const urlParams = new URLSearchParams(window.location.search);
         const gclidUrl = urlParams.get("gclid");
         if (gclidUrl) {
@@ -277,7 +276,6 @@
         const gclid = sessionStorage.getItem("gclid_salvo");
         if (!gclid) return;
 
-        // Gera o protocolo único para este visitante
         let protocolo = sessionStorage.getItem("protocolo_salvo");
         if (!protocolo) {
           protocolo = "#" + Math.floor(1000 + Math.random() * 9000);
@@ -302,22 +300,20 @@
           }
         }
 
-        function enviarParaPlanilha() {
-          navigator.sendBeacon
-            ? navigator.sendBeacon(
-                scriptURL,
-                JSON.stringify({ protocolo: protocolo, gclid: gclid }),
-              )
-            : fetch(scriptURL, {
-                method: "POST",
-                mode: "no-cors",
-                keepalive: true,
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ protocolo: protocolo, gclid: gclid }),
-              });
+        function enviarUmaUnicaVez() {
+          if (sessionStorage.getItem("planilha_enviada_" + gclid) === "sim")
+            return;
+          sessionStorage.setItem("planilha_enviada_" + gclid, "sim");
+
+          fetch(scriptURL, {
+            method: "POST",
+            mode: "no-cors",
+            keepalive: true,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ protocolo: protocolo, gclid: gclid }),
+          });
         }
 
-        // Varre e atualiza links a cada 1 segundo (para plugins que carregam atrasados)
         setInterval(function () {
           const links = document.querySelectorAll(
             'a[href*="wa.me"], a[href*="whatsapp.com"]',
@@ -326,12 +322,10 @@
             if (!link.dataset.rastreado) {
               link.href = formatarLinkWhatsApp(link.href);
               link.dataset.rastreado = "true";
-              link.addEventListener("click", enviarParaPlanilha);
             }
           });
         }, 1000);
 
-        // Intercepta cliques globais (caso o botão seja um <button> ou evento JS)
         document.addEventListener(
           "click",
           function (e) {
@@ -356,10 +350,7 @@
               ) {
                 alvo.href = formatarLinkWhatsApp(alvo.href);
               }
-              if (!alvo.dataset.enviadoPlanilha) {
-                alvo.dataset.enviadoPlanilha = "true";
-                enviarParaPlanilha();
-              }
+              enviarUmaUnicaVez();
             }
           },
           true,
